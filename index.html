@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>幼兒園字母學習單產生器 (可愛活潑版)</title>
+    <style>
+        /* 全域設定與活潑童趣背景 */
+        body {
+            font-family: 'Arial', 'Microsoft JhengHei', sans-serif;
+            /* 使用網頁繪製的淡黃色童趣雲朵天空背景，活潑又不失視覺舒適 */
+            background-color: #fcf8e3;
+            background-image: radial-gradient(#fff 20%, transparent 20%), radial-gradient(#fff 20%, transparent 20%);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        h1, h2, h3 {
+            text-align: center;
+            margin: 5px 0;
+        }
+        
+        /* 控制介面 */
+        #control-panel {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+            max-width: 550px;
+            margin: 0 auto 30px auto;
+            text-align: center;
+            border: 3px solid #ffb6c1; /* 粉紅邊框 */
+        }
+        input {
+            font-size: 22px;
+            padding: 8px;
+            width: 80px;
+            text-align: center;
+            text-transform: uppercase;
+            border: 3px solid #ff7675;
+            border-radius: 10px;
+            font-weight: bold;
+            color: #ff7675;
+        }
+        button {
+            font-size: 18px;
+            padding: 10px 22px;
+            background-color: #ff7675;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-weight: bold;
+            box-shadow: 0 4px 0 #d63031;
+            transition: 0.1s;
+        }
+        button:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        /* 學習單 A4 紙張範圍 */
+        .worksheet {
+            display: none; 
+            background: white;
+            width: 210mm;
+            min-height: 297mm;
+            padding: 15mm 15mm;
+            margin: 0 auto;
+            box-sizing: border-box;
+            border: 5px double #ffb6c1;
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        /* 學生資料欄位 */
+        .header-box {
+            border: 2px dashed #ff7675;
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 16px;
+            margin-bottom: 25px;
+            background-color: #fff5f5;
+        }
+
+        /* 大標題 */
+        .main-title {
+            font-size: 38px;
+            color: #2d3436;
+            margin-bottom: 30px;
+            font-family: 'Comic Sans MS', sans-serif;
+            text-shadow: 2px 2px 0px #ffeaa7;
+        }
+
+        /* 任務區塊繽紛樣式 */
+        .section {
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 25px;
+            page-break-inside: avoid;
+            background: white;
+            position: relative;
+        }
+        /* 幫三個任務換上不同的可愛顏色 */
+        .sec-pink { border: 3px solid #ff7675; }
+        .sec-blue { border: 3px solid #74b9ff; }
+        .sec-green { border: 3px solid #55efc4; }
+
+        .section-title {
+            color: white;
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 18px;
+            margin-top: -32px;
+            margin-left: 10px;
+            font-weight: bold;
+            box-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        }
+        .bg-pink { background: #ff7675; }
+        .bg-blue { background: #74b9ff; }
+        .bg-green { background: #55efc4; }
+
+        /* 任務一：連連看 */
+        .match-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-top: 20px;
+            height: 180px;
+        }
+        .match-column {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+        }
+        .match-item {
+            font-size: 55px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            font-family: 'Comic Sans MS', sans-serif;
+        }
+        .match-dot {
+            width: 14px;
+            height: 14px;
+            background-color: #e17055;
+            border-radius: 50%;
+            display: inline-block;
+            margin: 0 15px;
+        }
+        .match-img-container {
+            border: 3px dashed #74b9ff;
+            border-radius: 12px;
+            padding: 5px;
+            background: #f1f2f6;
+        }
+        .match-img {
+            width: 110px;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 8px;
+            display: block;
+        }
+
+        /* 任務二：圈出正確字母 */
+        .circle-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            justify-items: center;
+            margin-top: 20px;
+        }
+        .circle-item {
+            font-size: 42px;
+            font-weight: bold;
+            width: 70px;
+            height: 70px;
+            border: 3px solid #ffeaa7;
+            background-color: #fffdf0;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 64px;
+            font-family: 'Comic Sans MS', sans-serif;
+            color: #2d3436;
+        }
+
+        /* 任務三：著色區 */
+        .color-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-top: 20px;
+        }
+        .big-letter-outline {
+            font-size: 130px;
+            font-weight: 900;
+            color: white;
+            -webkit-text-stroke: 4px #2d3436;
+            font-family: 'Arial Black', sans-serif;
+            line-height: 1;
+        }
+        .hint-image-box {
+            text-align: center;
+        }
+        .hint-img {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border: 3px dashed #ff7675;
+            border-radius: 15px;
+            background: #fff5f5;
+        }
+        .hint-word {
+            font-size: 26px;
+            font-weight: bold;
+            margin-top: 10px;
+            letter-spacing: 1px;
+            color: #2d3436;
+            font-family: 'Comic Sans MS', sans-serif;
+        }
+
+        /* 列印優化設定 */
+        @media print {
+            body {
+                background: white !important; /* 列印時去除背景，省墨水 */
+                padding: 0;
+            }
+            #control-panel {
+                display: none; 
+            }
+            .worksheet {
+                display: block !important;
+                border: none;
+                box-shadow: none;
+                padding: 0;
+                width: 100%;
+            }
+            .big-letter-outline {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="control-panel">
+        <h2>🎨 幼兒字母學習單產生器 🧸</h2>
+        <p style="color: #666; margin: 5px 0;">專為 2~5 歲設計 · 修正圖片免金鑰版</p>
+        <div style="margin-top: 15px;">
+            <label for="letter-input" style="font-weight: bold;">輸入字母：</label>
+            <input type="text" id="letter-input" maxlength="1" placeholder="A" value="A">
+            <button onclick="generateWorksheet()">✨ 生成學習單</button>
+            <button onclick="window.print()" style="background-color: #00cec9; box-shadow: 0 4px 0 #00b894;">🖨️ 列印 / 存PDF</button>
+        </div>
+    </div>
+
+    <div class="worksheet" id="worksheet">
+        <div class="header-box">
+            <div><strong>班級 (Class):</strong> _________________</div>
+            <div><strong>姓名 (Name):</strong> _________________</div>
+            <div><strong>日期 (Date):</strong> _________________</div>
+        </div>
+
+        <h1 class="main-title">🎈 Fun with Alphabet: Letter <span id="title-letter">A</span></h1>
+
+        <div class="section sec-pink">
+            <div class="section-title bg-pink">任務一：連連看 (Match Them)</div>
+            <p style="font-size: 16px; margin: 8px 10px; color: #555;">請把大寫字母、小寫字母與正確的圖片用線連起來吧！</p>
+            <div class="match-container">
+                <div class="match-column">
+                    <div class="match-item"><span id="match-upper">A</span><span class="match-dot"></span></div>
+                </div>
+                <div class="match-column">
+                    <div style="display: flex; align-items: center;" class="match-img-container">
+                        <span class="match-dot" style="margin: 0 5px 0 0;"></span>
+                        <img id="match-img" class="match-img" src="" alt="讀取中...">
+                        <span class="match-dot" style="margin: 0 0 0 5px;"></span>
+                    </div>
+                </div>
+                <div class="match-column">
+                    <div class="match-item"><span class="match-dot"></span><span id="match-lower">a</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section sec-blue">
+            <div class="section-title bg-blue">任務二：找一找 (Find the Letter)</div>
+            <p style="font-size: 16px; margin: 8px 10px; color: #555;">請在下面的泡泡中，把所有的 <strong id="find-upper">A</strong> 和 <strong id="find-lower">a</strong> 圈起來！</p>
+            <div class="circle-grid" id="circle-grid">
+                </div>
+        </div>
+
+        <div class="section sec-green">
+            <div class="section-title bg-green">任務三：塗塗看 (Color & Say)</div>
+            <p style="font-size: 16px; margin: 8px 10px; color: #555;">幫大大的字母塗上漂亮的顏色，並大聲讀出單字！</p>
+            <div class="color-container">
+                <div class="big-letter-outline" id="color-upper">A</div>
+                <div class="big-letter-outline" id="color-lower">a</div>
+                <div class="hint-image-box">
+                    <img id="hint-img" class="hint-img" src="" alt="讀取中...">
+                    <div class="hint-word" id="hint-word">A is for Apple</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 適合 2~5 歲幼兒的 A~Z 經典單字庫
+        const alphabetWords = {
+            'A': 'Apple', 'B': 'Banana', 'C': 'Cat', 'D': 'Dog', 'E': 'Elephant',
+            'F': 'Fish', 'G': 'Grape', 'H': 'Hat', 'I': 'Icecream', 'J': 'Juice',
+            'K': 'Kite', 'L': 'Lion', 'M': 'Monkey', 'N': 'Nest', 'O': 'Orange',
+            'P': 'Pig', 'Q': 'Queen', 'R': 'Rabbit', 'S': 'Sun', 'T': 'Tiger',
+            'U': 'Umbrella', 'V': 'Van', 'W': 'Watermelon', 'X': 'Xylophone',
+            'Y': 'Yo-yo', 'Z': 'Zebra'
+        };
+
+        function generateWorksheet() {
+            let input = document.getElementById('letter-input').value.trim().toUpperCase();
+            
+            if (!input || input.length !== 1 || input < 'A' || input > 'Z') {
+                alert('請輸入一個英文字母 A 到 Z 喔！');
+                return;
+            }
+
+            const targetWord = alphabetWords[input];
+            const lowerInput = input.toLowerCase();
+
+            // 1. 更新所有文字內容
+            document.getElementById('title-letter').innerText = input;
+            document.getElementById('match-upper').innerText = input;
+            document.getElementById('match-lower').innerText = lowerInput;
+            document.getElementById('find-upper').innerText = input;
+            document.getElementById('find-lower').innerText = lowerInput;
+            document.getElementById('color-upper').innerText = input;
+            document.getElementById('color-lower').innerText = lowerInput;
+            document.getElementById('hint-word').innerText = `${input} is for ${targetWord}`;
+
+            // 2. 更換為穩定的 LoremFlickr 圖片源，並鎖定 kids,cartoon 標籤確保風格童趣
+            const keyword = targetWord.toLowerCase();
+            
+            // 任務一的圖（加上隨機參數避免兩張圖抓到一模一樣的）
+            document.getElementById('match-img').src = `https://loremflickr.com/300/300/kids,cartoon,${keyword}?random=1`;
+            // 任務三的圖
+            document.getElementById('hint-img').src = `https://loremflickr.com/300/300/kids,cartoon,${keyword}?random=2`;
+
+            // 3. 動態生成任務二的字母圓圈
+            const gridContainer = document.getElementById('circle-grid');
+            gridContainer.innerHTML = ''; 
+
+            const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            let letterPool = [input, lowerInput, input, lowerInput, input]; // 保留 5 個目標
+            
+            while(letterPool.length < 10) {
+                let randomLetter = alphabet[Math.floor(Math.random() * 26)];
+                if(randomLetter !== input) {
+                    letterPool.push(Math.random() > 0.5 ? randomLetter : randomLetter.toLowerCase());
+                }
+            }
+
+            // 洗牌
+            letterPool.sort(() => Math.random() - 0.5);
+
+            // 渲染
+            letterPool.forEach(letter => {
+                const div = document.createElement('div');
+                div.className = 'circle-item';
+                div.innerText = letter;
+                gridContainer.appendChild(div);
+            });
+
+            // 顯示學習單區塊
+            document.getElementById('worksheet').style.display = 'block';
+            
+            // 滾動畫面到學習單處
+            document.getElementById('worksheet').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 初始化自動執行 A
+        window.onload = function() {
+            generateWorksheet();
+        };
+    </script>
+</body>
+</html>
